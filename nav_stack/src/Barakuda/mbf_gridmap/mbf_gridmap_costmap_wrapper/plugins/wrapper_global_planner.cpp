@@ -4,6 +4,7 @@
 
 #include "mbf_gridmap_costmap_wrapper/wrapper_global_planner.hpp"
 
+#include <boost/thread/locks.hpp>
 #include <pluginlib/class_list_macros.h>
 
 #include "mbf_gridmap_costmap_wrapper/movebase_gridmap_layer.hpp"
@@ -14,6 +15,8 @@ namespace mbf_gridmap_costmap_wrapper {
 uint32_t WrapperGlobalPlanner::makePlan(const geometry_msgs::PoseStamped& start, const geometry_msgs::PoseStamped& goal,
                                         double tolerance, std::vector<geometry_msgs::PoseStamped>& plan, double& cost,
                                         std::string& message) {
+  boost::unique_lock<costmap_2d::Costmap2D::mutex_t> lock(
+      *costmap_ptr_->getCostmap()->getMutex());
   bool success = nav_core_plugin_->makePlan(start, goal, plan, cost);
   message = success ? "Plan found" : "Planner failed";
   return success ? 0 : 50;
